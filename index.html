@@ -103,6 +103,9 @@ body.showqr #qrwrap{width:min(28vw,62vh)}
 #stat{margin-top:auto;font-size:1.8vh;line-height:1.5;color:#a8acd8}
 #stat .dot{display:inline-block;width:1.3vh;height:1.3vh;border-radius:50%;background:#e05050;margin-right:.7vh}
 #stat .dot.ok{background:#58d070}
+#fsbtn{align-self:flex-start;font-family:inherit;font-size:1.9vh;font-weight:700;color:#1c2236;background:#f8d040;border:0;border-radius:1vh;padding:1vh 1.6vh;cursor:pointer;box-shadow:0 .5vh 0 #b8902a}
+#fsbtn:active{transform:translateY(.3vh);box-shadow:0 .2vh 0 #b8902a}
+:fullscreen #fsbtn{display:none}
 #keys{font-size:1.6vh;line-height:1.5;color:#6e72a8}
 
 /* telefoon */
@@ -148,6 +151,7 @@ body.showqr #qrwrap{width:min(28vw,62vh)}
     <div id="vbars"></div>
     <div id="vtot"></div>
     <div id="stat"></div>
+    <button id="fsbtn" type="button">⛶ Volledig scherm</button>
     <div id="keys">SPATIE verder · 1-4 zelf kiezen · ENTER winnaar stemming · R opnieuw · L naar level 2 · M geluid · F volledig scherm · Q grote QR</div>
   </div>
 </div>
@@ -475,7 +479,6 @@ if (PHONE) {
   wait();
   if (!db) { pm.textContent = 'Geen verbinding. Herlaad de pagina.'; }
   else {
-    const me = db.ref(SESSION + '/online').push(true); me.onDisconnect().remove();
     db.ref(SESSION + '/state').on('value', snap => {
       const s = snap.val();
       if (!s || !s.open) return wait();
@@ -927,7 +930,7 @@ function pick(i){
 }
 function panel(){
   const live = db && connected;
-  $('stat').innerHTML = '<span class="dot'+(live?' ok':'')+'"></span>' + (live ? 'Live verbonden · ' + online + ' telefoon' + (online===1?'':'s') : 'Geen live verbinding: kies met toetsen 1-4');
+  $('stat').innerHTML = '<span class="dot'+(live?' ok':'')+'"></span>' + (live ? 'Live verbonden' : 'Geen live verbinding: kies met toetsen 1-4');
   if (!vote) { $('vq').textContent = document.body.classList.contains('showqr') ? 'Scan de code met je telefoon en wacht op de eerste keuze.' : 'Wacht op de volgende keuze...'; $('vbars').innerHTML=''; $('vtot').textContent=''; }
 }
 function idleVote(){ vote = null; document.body.classList.remove('voting'); if (db) db.ref(SESSION+'/state').set({open:false}); panel(); }
@@ -1069,7 +1072,8 @@ function title(){
   if (db) db.ref(SESSION+'/state').set({open:false}).catch(()=>{});
   panel();
 }
-function start(lvl){ if (G.scene!=='title') return; $('big').style.display='none'; document.body.classList.remove('showqr'); runId++; run(lvl===2 ? 'L2_card' : 'L1_card'); }
+function goFull(){ try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); } catch(e) {} }
+function start(lvl){ if (G.scene!=='title') return; goFull(); $('big').style.display='none'; document.body.classList.remove('showqr'); runId++; run(lvl===2 ? 'L2_card' : 'L1_card'); }
 
 /* ---------- GELUID (eigen piepjes) ---------- */
 let AC = null, muted = false;
@@ -1118,6 +1122,7 @@ if (!PHONE) {
       if (advanceFn) advanceFn();
     }
   });
+  $('fsbtn').addEventListener('click', e => { e.stopPropagation(); goFull(); $('fsbtn').blur(); });
   screenEl.addEventListener('click', () => { ac(); if (G.scene==='title') return start(); if (vote && !vote.picked) return; if (advanceFn) advanceFn(); });
 
   const LIVE = 'https://quest.mathijsrem.nl/';
@@ -1126,7 +1131,6 @@ if (!PHONE) {
   try { new QRCode($('qr'), {text:stemUrl, width:512, height:512, colorDark:'#1c2236', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); } catch(e) { $('qr').textContent=''; }
   if (db) {
     db.ref('.info/connected').on('value', s => { connected = !!s.val(); panel(); });
-    db.ref(SESSION+'/online').on('value', s => { online = s.numChildren(); panel(); });
   }
   fit(); title(); requestAnimationFrame(render);
   if (document.fonts) document.fonts.ready.then(fit);
