@@ -108,6 +108,8 @@ body.showqr #vq{display:none}
 #fsbtn{align-self:flex-start;font-family:inherit;font-size:1.9vh;font-weight:700;color:#1c2236;background:#f8d040;border:0;border-radius:1vh;padding:1vh 1.6vh;cursor:pointer;box-shadow:0 .5vh 0 #b8902a}
 #fsbtn:active{transform:translateY(.3vh);box-shadow:0 .2vh 0 #b8902a}
 :fullscreen #fsbtn{display:none}
+#stat,#keys{display:none!important}
+body:not(.showqr) #fsbtn{display:none}
 #keys{font-size:1.6vh;line-height:1.5;color:#6e72a8}
 
 /* telefoon */
@@ -933,7 +935,7 @@ function pick(i){
 function panel(){
   const live = db && connected;
   $('stat').innerHTML = '<span class="dot'+(live?' ok':'')+'"></span>' + (live ? 'Live verbonden' : 'Geen live verbinding: kies met toetsen 1-4');
-  if (!vote) { $('vq').textContent = document.body.classList.contains('showqr') ? 'Scan de code met je telefoon en wacht op de eerste keuze.' : 'Wacht op de volgende keuze...'; $('vbars').innerHTML=''; $('vtot').textContent=''; }
+  if (!vote) { $('vq').textContent = document.body.classList.contains('showqr') ? '' : ''; $('vbars').innerHTML=''; $('vtot').textContent=''; }
 }
 function idleVote(){ vote = null; document.body.classList.remove('voting'); if (db) db.ref(SESSION+'/state').set({open:false}); panel(); }
 
