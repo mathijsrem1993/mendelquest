@@ -62,11 +62,8 @@ body.phone{overflow:auto;background:#f4f0e6;color:var(--ink)}
 
 .emo{display:none;align-items:center;gap:calc(var(--px)*3);background:#fff;border:calc(var(--px)*1.5) solid #6890d0;border-radius:calc(var(--px)*6);padding:calc(var(--px)*2.5) calc(var(--px)*6) calc(var(--px)*2.5) calc(var(--px)*3.5);font-size:calc(var(--px)*8);font-weight:700;line-height:1;white-space:nowrap;filter:drop-shadow(calc(var(--px)*1.5) calc(var(--px)*2) 0 rgba(40,50,80,.22));animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .emo img{width:calc(var(--px)*18);height:calc(var(--px)*16);image-rendering:pixelated;display:block}
-.emo::after{content:"";position:absolute;bottom:calc(var(--px)*-6);width:0;height:0;border:calc(var(--px)*4) solid transparent;border-top:calc(var(--px)*6) solid #6890d0}
 #emoDoc{left:calc(var(--px)*80);top:calc(var(--px)*40);transform-origin:0 100%}
-#emoDoc::after{left:calc(var(--px)*4)}
 #emoFoe{right:calc(var(--px)*86);top:calc(var(--px)*30);border-color:#e0784a;transform-origin:100% 100%;color:#c04a20}
-#emoFoe::after{right:calc(var(--px)*4);border-top-color:#e0784a;transform:none}
 #emoFoe{transform-origin:100% 100%}
 @keyframes pop{0%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
 #emoDoc span{color:#2f5aa8}
@@ -346,8 +343,8 @@ const SCRIPT = {
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Milan, wil je stoppen? Ga verder met de opdrachten."'},
     {t:'fx', a:'emote', i:'dots', l:'Grijns'},
-    {t:'say', x:'MILAN stopt even. De aangekondigde consequentie bleef uit, en dat merkt hij.'},
-    {t:'meter', rel:-5}, {t:'go', to:'L2_r3pre'}],
+    {t:'say', x:'MILAN stopt heel even en gaat dan verder. De aangekondigde consequentie bleef uit.'},
+    {t:'meter', rust:-10}, {t:'go', to:'L2_r3pre'}],
   L2_r2a1: [
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Milan, wil je stoppen? Ga verder met de opdrachten."'},
@@ -1024,8 +1021,8 @@ async function run(id){
     else if (st.t==='fx') await FX[st.a](Object.assign({}, st, {l: X(st.l)}));
     else if (st.t==='pose') G.pose = st.p;
     else if (st.t==='set') st.f();
-    else if (st.t==='meter') { hideText(); const r0=G.rust; if(st.rust) G.rust=Math.max(2,Math.min(100,G.rust+st.rust)); if(st.rustTo!==undefined) G.rust=st.rustTo; const dR=G.rust-r0; if(st.rel) G.rel=Math.max(0,Math.min(100,G.rel+st.rel)); meters(); if(dR+(st.rel||0)<0) snd.down(); else snd.up(); await sleep(1300);
-      const m=[]; if(dR>0) m.push('Er komt meer rust in de klas.'); if(dR<0) m.push(G.rust<=3 ? 'Er is bijna geen rust meer in de klas.' : 'De onrust in de klas neemt toe.'); if(st.rel>0) m.push('De relatie met '+NM()+' wordt sterker.'); if(st.rel<0) m.push('De relatie met '+NM()+' krijgt een deuk.');
+    else if (st.t==='meter') { hideText(); const r0=G.rust; if(st.rust) G.rust=Math.max(2,Math.min(100,G.rust+st.rust)); if(st.rustTo!==undefined) G.rust=st.rustTo; const dR=G.rust-r0; const l0=G.rel; if(st.rel) G.rel=Math.max(0,Math.min(100,G.rel+st.rel)); const dL=G.rel-l0; meters(); if(dR+dL<0) snd.down(); else snd.up(); await sleep(1300);
+      const m=[]; if(dR>0) m.push('Er komt meer rust in de klas.'); if(dR<0) m.push(G.rust<=3 ? 'Er is bijna geen rust meer in de klas.' : 'De onrust in de klas neemt toe.'); if(dL>0) m.push('De relatie met '+NM()+' wordt sterker.'); if(dL<0) m.push('De relatie met '+NM()+' krijgt een deuk.');
       if (my===runId) await say(m.join(' ')); }
     else if (st.t==='if') { if (my===runId) return run(st.c() ? st.then : st.else); return; }
     else if (st.t==='goRound') { if (my===runId) return run(G.round); return; }
